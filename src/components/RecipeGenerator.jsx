@@ -10,8 +10,10 @@ export default function RecipeGenerator() {
 
   const handleGenerate = async () => {
     if (!ingredients.trim()) return;
+
     setLoading(true);
     setResult("");
+
     try {
       const res = await generateRecipe(ingredients, cuisine, diet);
       setResult(res);
@@ -23,39 +25,131 @@ export default function RecipeGenerator() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="bg-white border border-gray-200 rounded-xl p-4">
-        <label className="text-xs text-gray-500 mb-1 block">Ingredients</label>
-        <input className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-gray-400"
-          placeholder="potato, onion, tomato..."
-          value={ingredients} onChange={e => setIngredients(e.target.value)} />
+    <div className="flex items-center justify-center 
+      min-h-[calc(100vh-100px)] px-4">
+
+      <div className="w-full max-w-2xl 
+        bg-white/60 backdrop-blur-xl 
+        border border-white/40 
+        shadow-xl rounded-2xl p-6 space-y-5">
+
+        {/* Header */}
+        <div>
+          <h2 className="text-xl font-semibold text-gray-900">
+            Recipe Generator 🍳
+          </h2>
+          <p className="text-sm text-gray-600 mt-1">
+            Tell me what you have, I'll tell you what to cook.
+          </p>
+        </div>
+
+        {/* Ingredients */}
+        <div>
+          <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+            Ingredients
+          </label>
+
+          <input
+            className="w-full mt-2 px-4 py-2 text-sm rounded-xl border 
+              bg-white/70 focus:outline-none focus:ring-2 
+              focus:ring-indigo-400"
+            placeholder="e.g. potato, onion, paneer..."
+            value={ingredients}
+            onChange={e => setIngredients(e.target.value)}
+          />
+        </div>
+
+        {/* Cuisine + Diet */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+          {/* Cuisine */}
+          <div>
+            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+              Cuisine
+            </label>
+
+            <select
+              className="w-full mt-2 px-4 py-2 text-sm rounded-xl border 
+                bg-white/70 focus:outline-none focus:ring-2 
+                focus:ring-indigo-400"
+              value={cuisine}
+              onChange={e => setCuisine(e.target.value)}
+            >
+              {["Indian", "Italian", "Chinese", "Mexican", "Thai", "Any"]
+                .map(o => <option key={o}>{o}</option>)}
+            </select>
+          </div>
+
+          {/* Diet */}
+          <div>
+            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+              Dietary Restriction
+            </label>
+
+            <select
+              className="w-full mt-2 px-4 py-2 text-sm rounded-xl border 
+                bg-white/70 focus:outline-none focus:ring-2 
+                focus:ring-indigo-400"
+              value={diet}
+              onChange={e => setDiet(e.target.value)}
+            >
+              {["None", "Vegetarian", "Vegan", "Gluten-free"]
+                .map(o => <option key={o}>{o}</option>)}
+            </select>
+          </div>
+
+        </div>
+
+        {/* Button */}
+        <button
+          onClick={handleGenerate}
+          disabled={!ingredients.trim() || loading}
+          className={`w-full py-3 rounded-xl text-sm font-medium transition
+            ${
+              ingredients.trim() && !loading
+                ? "bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white hover:scale-[1.02] active:scale-95"
+                : "bg-gray-300 text-gray-500 cursor-not-allowed"
+            }`}
+        >
+          {loading ? "Generating..." : "✨ Generate Recipe"}
+        </button>
+
+        {/* Result */}
+        {result && (
+          <div className="bg-white/70 border border-white/40 
+            rounded-xl p-5 shadow-sm animate-fadeUp">
+
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-7 h-7 rounded-md 
+                bg-gradient-to-br from-indigo-500 to-purple-600 
+                flex items-center justify-center text-white text-sm">
+                🍽️
+              </div>
+
+              <span className="font-semibold text-gray-900">
+                Your Recipe
+              </span>
+            </div>
+
+            <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+              {result}
+            </p>
+          </div>
+        )}
+
       </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div className="bg-white border border-gray-200 rounded-xl p-4">
-          <label className="text-xs text-gray-500 mb-1 block">Cuisine</label>
-          <select className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none"
-            value={cuisine} onChange={e => setCuisine(e.target.value)}>
-            {["Indian","Italian","Chinese","Mexican","Any"].map(c => <option key={c}>{c}</option>)}
-          </select>
-        </div>
-        <div className="bg-white border border-gray-200 rounded-xl p-4">
-          <label className="text-xs text-gray-500 mb-1 block">Dietary restriction</label>
-          <select className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none"
-            value={diet} onChange={e => setDiet(e.target.value)}>
-            {["None","Vegetarian","Vegan","Gluten-free"].map(d => <option key={d}>{d}</option>)}
-          </select>
-        </div>
-      </div>
-      <button onClick={handleGenerate}
-        className="w-full border border-gray-200 rounded-xl py-2 text-sm hover:bg-gray-50">
-        {loading ? "Generating..." : "Generate recipe"}
-      </button>
-      {result && (
-        <div className="bg-white border border-gray-200 rounded-xl p-4">
-          <p className="text-xs text-gray-500 mb-2">Recipe</p>
-          <p className="text-sm whitespace-pre-wrap text-gray-800 leading-relaxed">{result}</p>
-        </div>
-      )}
+
+      {/* Animation */}
+      <style>{`
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeUp {
+          animation: fadeUp 0.3s ease-out;
+        }
+      `}</style>
+
     </div>
   );
 }

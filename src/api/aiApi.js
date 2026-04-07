@@ -1,4 +1,6 @@
-const BASE_URL = "https://cortexcook-backend-1.onrender.com";
+const BASE_URL = "https://cortexcook-backend-1.onrender.com"
+
+
 
 export const askAI = async (prompt) => {
   const res = await fetch(`${BASE_URL}/ask-ai?prompt=${encodeURIComponent(prompt)}`);
